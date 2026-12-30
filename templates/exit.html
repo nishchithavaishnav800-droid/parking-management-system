@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Exit &amp; Billing</h1>
+<div class="card narrow">
+  <table class="bill">
+    <tr><th>Vehicle</th><td>{{ rec.vehicle_no }} ({{ rec.vehicle_type }})</td></tr>
+    <tr><th>Slot</th><td>{{ rec.slot }}</td></tr>
+    <tr><th>Entry time</th><td>{{ rec.entry_time }}</td></tr>
+    <tr><th>Exit time</th><td>{{ now }}</td></tr>
+    <tr><th>Duration</th><td>{{ duration }}</td></tr>
+    <tr><th>Rate</th><td>₹{{ rate }} / hour</td></tr>
+    <tr class="total"><th>Amount due</th><td>₹{{ charge }}</td></tr>
+  </table>
+  <form method="post" class="row">
+    <button class="btn" type="submit">Confirm Exit &amp; Collect ₹{{ charge }}</button>
+    <a class="btn ghost" href="{{ url_for('dashboard') }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

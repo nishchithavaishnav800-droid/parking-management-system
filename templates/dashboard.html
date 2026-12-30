@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Parking Dashboard</h1>
+
+<section class="stats">
+  <div class="stat"><span class="num available">{{ available }}</span><span class="lbl">Available slots</span></div>
+  <div class="stat"><span class="num occupied">{{ occupied }}</span><span class="lbl">Occupied slots</span></div>
+  <div class="stat"><span class="num">{{ total }}</span><span class="lbl">Total slots</span></div>
+  <div class="stat"><span class="num">₹{{ revenue_today }}</span><span class="lbl">Collected today</span></div>
+  <div class="stat"><span class="num">₹{{ revenue_total }}</span><span class="lbl">Total collected</span></div>
+</section>
+
+<div class="card">
+  <h2>Slot Map</h2>
+  <div class="legend"><span class="dot free"></span> Available <span class="dot busy"></span> Occupied</div>
+  <div class="slots">
+    {% for s in slots %}
+      <div class="slot {{ 'busy' if s.occupied else 'free' }}" title="{{ s.type }}">
+        <strong>{{ s.slot }}</strong>
+        <small>{{ s.vehicle if s.occupied else 'Free' }}</small>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card">
+  <h2>Currently Parked ({{ parked|length }})</h2>
+  <p class="muted">Rates: {% for t, r in rates.items() %}{{ t }} ₹{{ r }}/hr{% if not loop.last %} · {% endif %}{% endfor %}.
+     First 15 minutes free, rounded up to the next hour.
+     Parked now: {% for t, n in by_type.items() %}{{ t }} {{ n }}{% if not loop.last %}, {% endif %}{% endfor %}.</p>
+  {% if parked %}
+  <table>
+    <thead><tr><th>Slot</th><th>Vehicle No.</th><th>Type</th><th>Entry Time</th><th>Duration</th><th>Charge so far</th><th></th></tr></thead>
+    <tbody>
+    {% for r in parked %}
+      <tr>
+        <td>{{ r.slot }}</td><td>{{ r.vehicle_no }}</td><td>{{ r.vehicle_type }}</td>
+        <td>{{ r.entry_time }}</td><td>{{ r.duration }}</td><td>₹{{ r.est }}</td>
+        <td><a class="btn small" href="{{ url_for('exit_vehicle', rec_id=r.id) }}">Exit &amp; Bill</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p>No vehicles are parked right now.</p>
+  {% endif %}
+</div>
+{% endblock %}

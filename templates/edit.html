@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Edit Record #{{ rec.id }}</h1>
+<div class="card narrow">
+  <form method="post">
+    <label>Vehicle number
+      <input type="text" name="vehicle_no" value="{{ rec.vehicle_no }}" required maxlength="16">
+    </label>
+    <label>Vehicle type
+      <select name="vehicle_type" required>
+        {% for t, r in rates.items() %}<option value="{{ t }}" {{ 'selected' if rec.vehicle_type == t }}>{{ t }} (₹{{ r }}/hr)</option>{% endfor %}
+      </select>
+    </label>
+    <p class="muted">Entry: {{ rec.entry_time }}{% if rec.exit_time %} · Exit: {{ rec.exit_time }} (charge is recalculated if the type changes){% endif %}</p>
+    <div class="row">
+      <button class="btn" type="submit">Save</button>
+      <a class="btn ghost" href="{{ url_for('records_page') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

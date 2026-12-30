@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Parking Records</h1>
+
+<form method="get" class="card filters">
+  <input type="text" name="q" value="{{ q }}" placeholder="Search vehicle number">
+  <select name="type">
+    <option value="">All types</option>
+    {% for t in rates %}<option value="{{ t }}" {{ 'selected' if vtype == t }}>{{ t }}</option>{% endfor %}
+  </select>
+  <select name="status">
+    <option value="">Any status</option>
+    <option value="parked" {{ 'selected' if status == 'parked' }}>Parked</option>
+    <option value="exited" {{ 'selected' if status == 'exited' }}>Exited</option>
+  </select>
+  <select name="sort">
+    <option value="newest" {{ 'selected' if sort == 'newest' }}>Newest first</option>
+    <option value="oldest" {{ 'selected' if sort == 'oldest' }}>Oldest first</option>
+    <option value="charge" {{ 'selected' if sort == 'charge' }}>Highest charge</option>
+    <option value="vehicle" {{ 'selected' if sort == 'vehicle' }}>Vehicle number</option>
+  </select>
+  <button class="btn" type="submit">Apply</button>
+  <a class="btn ghost" href="{{ url_for('records_page') }}">Reset</a>
+</form>
+
+<div class="card">
+  <p class="muted">{{ records|length }} record(s) · total charges in this view: ₹{{ total_charge }}</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>ID</th><th>Vehicle No.</th><th>Type</th><th>Slot</th><th>Entry</th><th>Exit</th><th>Charge</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for r in records %}
+      <tr>
+        <td>{{ r.id }}</td><td>{{ r.vehicle_no }}</td><td>{{ r.vehicle_type }}</td><td>{{ r.slot }}</td>
+        <td>{{ r.entry_time }}</td>
+        <td>{% if r.exit_time %}{{ r.exit_time }}{% else %}<span class="badge">Parked</span>{% endif %}</td>
+        <td>{% if r.exit_time %}₹{{ r.charge }}{% else %}-{% endif %}</td>
+        <td class="actions">
+          <a class="btn small ghost" href="{{ url_for('edit', rec_id=r.id) }}">Edit</a>
+          <form method="post" action="{{ url_for('delete', rec_id=r.id) }}" onsubmit="return confirm('Delete this record?');">
+            <button class="btn small danger" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="8">No records match your search.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

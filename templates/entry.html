@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Park a Vehicle</h1>
+<div class="card narrow">
+  {% if free %}
+  <form method="post">
+    <label>Vehicle number
+      <input type="text" name="vehicle_no" placeholder="e.g. KA09AB1234" required maxlength="16" autofocus>
+    </label>
+    <label>Vehicle type
+      <select name="vehicle_type" required>
+        <option value="">-- choose --</option>
+        {% for t, r in rates.items() %}<option value="{{ t }}">{{ t }} (₹{{ r }}/hr)</option>{% endfor %}
+      </select>
+    </label>
+    <label>Slot
+      <select name="slot">
+        <option value="">Auto-assign first free slot</option>
+        {% for s in free %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+      </select>
+    </label>
+    <p class="muted">Entry time is recorded automatically. {{ free|length }} slot(s) available.</p>
+    <button class="btn" type="submit">Record Entry</button>
+  </form>
+  {% else %}
+    <p class="flash error">Parking is full. No slots available.</p>
+  {% endif %}
+</div>
+{% endblock %}
